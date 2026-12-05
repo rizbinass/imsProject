@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STOKPEDIA - Sistem Manajemen Inventaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 900: '#246B61', 700: '#2E8576', 400: '#7FBAB1', 200: '#A9D5CD', 100: '#D4E8E4' },
+            slate2: { 700: '#475D70', 500: '#5F7389', 400: '#7A8FA6', 100: '#DFE6EC' },
+            danger: { 700: '#9A1409', 100: '#F7E6E3' },
+            warn: { 700: '#9A6A1E', 100: '#F5EDDC' },
+            page: '#F5F5F3',
+            side: '#FCFCFA',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="src/css/style.css" />
+</head>
+<body class="bg-page font-sans text-gray-800">
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+  <script src="src/js/app.js"></script>
+</body>
+</html>
