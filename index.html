@@ -30,6 +30,26 @@
 <body class="bg-page font-sans text-gray-800">
   <div id="app"></div>
   <div id="toast" class="toast"></div>
+  <script>
+    // Penampil error: kalo app.js gagal, penyebabnya tampil di halaman
+    function showFatal(msg) {
+      var a = document.getElementById('app');
+      a.innerHTML = '<pre style="margin:24px;padding:16px;background:#F7E6E3;color:#9A1409;border-radius:8px;white-space:pre-wrap;font:13px monospace">' + msg + '</pre>';
+    }
+    window.addEventListener('error', function (e) {
+      if (e.target && e.target !== window) {
+        // Error muat resource: hanya app.js yang dianggap fatal (gambar/font yang gagal diabaikan)
+        if (e.target.tagName === 'SCRIPT' && /app\.js/.test(e.target.src)) showFatal('Gagal memuat file: ' + e.target.src + '\nPastikan app.js ada di folder src/ dan namanya persis app.js.');
+        return;
+      }
+      showFatal('Error JavaScript:\n' + e.message + '\n(' + (e.filename || '').split('/').pop() + ' baris ' + e.lineno + ')');
+    }, true);
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (!document.getElementById('app').innerHTML.trim()) showFatal('app.js terbaca tapi halaman tidak ter-render.\nKemungkinan isi app.js terpotong. Baris terakhirnya harus: render();');
+      }, 800);
+    });
+  </script>
   <script src="src/js/app.js"></script>
 </body>
 </html>
