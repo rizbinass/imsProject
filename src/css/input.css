@@ -1,0 +1,31 @@
+@import "tailwindcss";
+@import "./style.css";
+
+@source "../../index.html";
+@source "../js/app.js";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --color-brand-900: #246B61;
+  --color-brand-700: #2E8576;
+  --color-brand-400: #7FBAB1;
+  --color-brand-200: #A9D5CD;
+  --color-brand-100: #D4E8E4;
+
+  --color-slate2-700: #475D70;
+  --color-slate2-500: #5F7389;
+  --color-slate2-400: #7A8FA6;
+  --color-slate2-100: #DFE6EC;
+
+  --color-danger-700: #9A1409;
+  --color-danger-100: #F7E6E3;
+
+  --color-warn-700: #9A6A1E;
+  --color-warn-100: #F5EDDC;
+
+  --color-page: #EEF0EB;
+  --color-side: #EEF0EB;
+  --color-ink: #12332B;
+  --color-card: #F5F5F3;
+}

@@ -1,0 +1,318 @@
+{
+  "global": {
+    "fontFamilies": {
+      "base": {
+        "value": "Inter",
+        "type": "fontFamilies",
+        "description": "Font utama. Fallback: system-ui, sans-serif."
+      }
+    },
+    "fontWeights": {
+      "regular": { "value": "Regular", "type": "fontWeights" },
+      "medium": { "value": "Medium", "type": "fontWeights" },
+      "semibold": { "value": "SemiBold", "type": "fontWeights" },
+      "bold": { "value": "Bold", "type": "fontWeights" }
+    },
+    "iconSizes": {
+      "8": { "value": "8px", "type": "sizing", "description": "Ikon terkecil (chevron, dot)." },
+      "12": { "value": "12px", "type": "sizing" },
+      "16": { "value": "16px", "type": "sizing" },
+      "20": { "value": "20px", "type": "sizing" },
+      "24": { "value": "24px", "type": "sizing" },
+      "28": { "value": "28px", "type": "sizing", "description": "Ikon terbesar (empty state, header)." }
+    },
+    "colors": {
+      "neutral": {
+        "page": {
+          "value": "#F5F6F3",
+          "type": "color",
+          "description": "70% - background halaman (off-white hangat, bukan #FFFFFF)."
+        },
+        "surface": { "value": "#FCFCFA", "type": "color", "description": "Kartu, panel, tabel." },
+        "subtle": { "value": "#EEF0EC", "type": "color", "description": "Hover, baris selang-seling, disabled." },
+        "border": { "value": "#DFE3DD", "type": "color", "description": "Garis pemisah halus." },
+        "borderStrong": { "value": "#C9CFC8", "type": "color", "description": "Border input aktif, header tabel." },
+        "text": { "value": "#232825", "type": "color", "description": "Teks utama (bukan #000000)." },
+        "textSecondary": { "value": "#5A625C", "type": "color", "description": "Label dan deskripsi." },
+        "textMuted": { "value": "#8A918B", "type": "color", "description": "Placeholder, caption, metadata." },
+        "textInverse": { "value": "#F5F6F3", "type": "color", "description": "Teks di atas tombol primary." }
+      },
+      "secondary": {
+        "50": { "value": "#EFF3F6", "type": "color", "description": "20% - latar sekunder: sidebar, chip, header tabel." },
+        "100": { "value": "#DFE7ED", "type": "color" },
+        "200": { "value": "#C2D0DB", "type": "color" },
+        "300": { "value": "#9FB2C2", "type": "color" },
+        "400": { "value": "#7A91A5", "type": "color" },
+        "500": { "value": "#5C7488", "type": "color", "description": "Aksen sekunder, ikon." },
+        "600": { "value": "#475D6E", "type": "color", "description": "Tombol sekunder, teks di atas secondary-50." },
+        "700": { "value": "#374A57", "type": "color" },
+        "800": { "value": "#2A3942", "type": "color" },
+        "900": { "value": "#1F2B32", "type": "color" }
+      },
+      "primary": {
+        "50": { "value": "#E9F4F2", "type": "color", "description": "10% - latar highlight aksi." },
+        "100": { "value": "#D3E9E5", "type": "color" },
+        "200": { "value": "#A9D4CC", "type": "color" },
+        "300": { "value": "#7BBAB0", "type": "color" },
+        "400": { "value": "#4F9E92", "type": "color" },
+        "500": { "value": "#2F8478", "type": "color", "description": "Focus ring, ikon aktif." },
+        "600": { "value": "#256B61", "type": "color", "description": "Primary: tombol dan link (kontras 5.7:1)." },
+        "700": { "value": "#1E564E", "type": "color", "description": "Hover/pressed primary." },
+        "800": { "value": "#17423C", "type": "color" },
+        "900": { "value": "#11302C", "type": "color" }
+      },
+      "success": {
+        "base": { "value": "#3F7A50", "type": "color", "description": "Stok masuk / status aman." },
+        "subtle": { "value": "#E7F0E9", "type": "color" }
+      },
+      "warning": {
+        "base": { "value": "#946A22", "type": "color", "description": "Stok menipis." },
+        "subtle": { "value": "#F5EDDD", "type": "color" }
+      },
+      "danger": {
+        "base": { "value": "#A44A43", "type": "color", "description": "Stok habis / hapus." },
+        "subtle": { "value": "#F6E6E4", "type": "color" }
+      },
+      "info": {
+        "base": { "value": "#3F6E96", "type": "color", "description": "Informasi netral." },
+        "subtle": { "value": "#E6EEF5", "type": "color" }
+      }
+    }
+  },
+  "mobile": {
+    "fontSizes": {
+      "4": { "value": "4px", "type": "fontSizes" },
+      "8": { "value": "8px", "type": "fontSizes" },
+      "12": { "value": "12px", "type": "fontSizes", "description": "Caption, label, teks bantu." },
+      "16": { "value": "16px", "type": "fontSizes", "description": "Body utama mobile." },
+      "20": { "value": "20px", "type": "fontSizes" },
+      "24": { "value": "24px", "type": "fontSizes", "description": "Heading 3." },
+      "28": { "value": "28px", "type": "fontSizes", "description": "Heading 2." },
+      "32": { "value": "32px", "type": "fontSizes", "description": "Heading 1 / judul halaman." }
+    },
+    "lineHeights": {
+      "16": { "value": "16px", "type": "lineHeights" },
+      "20": { "value": "20px", "type": "lineHeights" },
+      "24": { "value": "24px", "type": "lineHeights" },
+      "32": { "value": "32px", "type": "lineHeights" },
+      "36": { "value": "36px", "type": "lineHeights" },
+      "40": { "value": "40px", "type": "lineHeights" }
+    },
+    "typography": {
+      "heading1": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.32}",
+          "lineHeight": "{lineHeights.40}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Judul halaman, mis. Daftar Barang."
+      },
+      "heading2": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.28}",
+          "lineHeight": "{lineHeights.36}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Judul section / kartu."
+      },
+      "heading3": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.24}",
+          "lineHeight": "{lineHeights.32}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Sub-judul, nama barang di kartu."
+      },
+      "body": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.regular}",
+          "fontSize": "{fontSizes.16}",
+          "lineHeight": "{lineHeights.24}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Teks isi."
+      },
+      "bodySmall": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.regular}",
+          "fontSize": "{fontSizes.12}",
+          "lineHeight": "{lineHeights.20}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Teks bantu, SKU, stok."
+      },
+      "label": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.medium}",
+          "fontSize": "{fontSizes.12}",
+          "lineHeight": "{lineHeights.20}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Label form dan tabel."
+      },
+      "caption": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.regular}",
+          "fontSize": "{fontSizes.12}",
+          "lineHeight": "{lineHeights.16}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Caption, timestamp, metadata."
+      },
+      "button": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.16}",
+          "lineHeight": "{lineHeights.24}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Teks tombol."
+      }
+    }
+  },
+  "desktop": {
+    "fontSizes": {
+      "4": { "value": "4px", "type": "fontSizes" },
+      "8": { "value": "8px", "type": "fontSizes" },
+      "12": { "value": "12px", "type": "fontSizes", "description": "Caption, label, teks bantu." },
+      "16": { "value": "16px", "type": "fontSizes", "description": "Body utama desktop." },
+      "20": { "value": "20px", "type": "fontSizes" },
+      "24": { "value": "24px", "type": "fontSizes", "description": "Heading 3." },
+      "28": { "value": "28px", "type": "fontSizes" },
+      "32": { "value": "32px", "type": "fontSizes", "description": "Heading 2." },
+      "36": { "value": "36px", "type": "fontSizes" },
+      "40": { "value": "40px", "type": "fontSizes", "description": "Heading 1." },
+      "44": { "value": "44px", "type": "fontSizes" },
+      "48": { "value": "48px", "type": "fontSizes", "description": "Display / angka besar dashboard." }
+    },
+    "lineHeights": {
+      "16": { "value": "16px", "type": "lineHeights" },
+      "20": { "value": "20px", "type": "lineHeights" },
+      "24": { "value": "24px", "type": "lineHeights" },
+      "32": { "value": "32px", "type": "lineHeights" },
+      "40": { "value": "40px", "type": "lineHeights" },
+      "48": { "value": "48px", "type": "lineHeights" },
+      "56": { "value": "56px", "type": "lineHeights" }
+    },
+    "typography": {
+      "display": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.bold}",
+          "fontSize": "{fontSizes.48}",
+          "lineHeight": "{lineHeights.56}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Angka besar dashboard, mis. total stok."
+      },
+      "heading1": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.40}",
+          "lineHeight": "{lineHeights.48}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Judul halaman, mis. Daftar Barang."
+      },
+      "heading2": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.32}",
+          "lineHeight": "{lineHeights.40}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Judul section / kartu."
+      },
+      "heading3": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.24}",
+          "lineHeight": "{lineHeights.32}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Sub-judul, nama barang di tabel."
+      },
+      "body": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.regular}",
+          "fontSize": "{fontSizes.16}",
+          "lineHeight": "{lineHeights.24}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Teks isi."
+      },
+      "bodySmall": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.regular}",
+          "fontSize": "{fontSizes.12}",
+          "lineHeight": "{lineHeights.20}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Teks bantu, SKU, stok."
+      },
+      "label": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.medium}",
+          "fontSize": "{fontSizes.12}",
+          "lineHeight": "{lineHeights.20}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Label form dan header tabel."
+      },
+      "caption": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.regular}",
+          "fontSize": "{fontSizes.12}",
+          "lineHeight": "{lineHeights.16}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Caption, timestamp, metadata."
+      },
+      "button": {
+        "value": {
+          "fontFamily": "{fontFamilies.base}",
+          "fontWeight": "{fontWeights.semibold}",
+          "fontSize": "{fontSizes.16}",
+          "lineHeight": "{lineHeights.24}",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Teks tombol."
+      }
+    }
+  }
+}
