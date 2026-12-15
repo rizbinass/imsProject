@@ -106,7 +106,14 @@ try { db = JSON.parse(localStorage.getItem('stokpedia-db')) || structuredClone(s
 db.pengguna ||= structuredClone(seed.pengguna);
 db.setting ||= { ...seed.setting };
 db.profil ||= { ...seed.profil };
-db.lokasi ||= structuredClone(seed.lokasi);
+if (!Array.isArray(db.lokasi) || db.lokasi.length === 0) {
+  db.lokasi = structuredClone(seed.lokasi);
+}
+// Pastikan seluruh rak pada denah PDF tersedia, termasuk pada data lama yang
+// sebelumnya menyimpan daftar lokasi kosong atau belum lengkap.
+seed.lokasi.forEach((rak) => {
+  if (!db.lokasi.some((lokasi) => lokasi.kode === rak.kode)) db.lokasi.push(structuredClone(rak));
+});
 if (db.v !== 2) { db.v = 2; db.pengguna = structuredClone(seed.pengguna); db.lokasi = structuredClone(seed.lokasi); }
 db.pengguna.forEach((u) => { if (!u.password && u.username !== 'Admin') u.password = { 'Petugas 1': 'petugas123', Pimpinan: 'pimpinan123' }[u.username] || ''; });
 db.pengguna.forEach((u) => {
@@ -138,7 +145,7 @@ const avatar = (s) => (me().foto ? `<img src="${me().foto}" alt="" class="rounde
 const menu = [
   ['dashboard', 'Dashboard'], ['barang', 'Data Barang'], ['kategori', 'Kategori Barang'], ['supplier', 'Data Supplier'],
   ['masuk', 'Barang Masuk'], ['keluar', 'Barang Keluar'], ['riwayat', 'Riwayat Transaksi'], ['laporan', 'Laporan Inventaris'],
-  ['notifikasi', 'Notifikasi'], ['pengguna', 'Manajemen Pengguna'], ['pengaturan', 'Pengaturan'], ['gudang', 'Lokasi Gudang'],
+  ['pengguna', 'Manajemen Pengguna'], ['pengaturan', 'Pengaturan'], ['gudang', 'Lokasi Gudang'],
 ];
 const titles = { dashboard: 'Dashboard', barang: 'Data Barang', kategori: 'Kategori Barang', supplier: 'Data Supplier', masuk: 'Barang Masuk', keluar: 'Barang Keluar', riwayat: 'Riwayat Transaksi', laporan: 'Laporan Inventaris', notifikasi: 'Notifikasi', pengguna: 'Manajemen Pengguna', pengaturan: 'Pengaturan', lokasi: 'Lokasi Gudang' };
 
@@ -750,7 +757,7 @@ const routes = {
   dashboard: [viewDashboard], barang: [viewBarang, bindBarang], kategori: [viewKategori, bindKategori], supplier: [viewSupplier, bindSupplier],
   masuk: [viewTransaksi, bindTransaksi], keluar: [viewTransaksi, bindTransaksi], riwayat: [viewRiwayat, bindRiwayat],
   laporan: [viewLaporan, bindLaporan], notifikasi: [viewNotif, bindNotif], pengguna: [viewPengguna, bindPengguna], pengaturan: [viewPengaturan, bindPengaturan],
-  lokasi: [viewLokasi, bindLokasi],
+  lokasi: [viewLokasi, bindLokasi], gudang: [viewLokasi, bindLokasi],
 };
 function render() {
   const route = (location.hash.replace('#/', '') || '').split('?')[0];
