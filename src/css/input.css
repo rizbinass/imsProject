@@ -1,8 +1,10 @@
 @import "tailwindcss";
 @import "./style.css";
 
-@source "../../index.html";
-@source "../js/app.js";
+@source "../../*.php";
+@source "../../pages/*.php";
+@source "../../includes/*.php";
+@source "../js/ui.js";
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;

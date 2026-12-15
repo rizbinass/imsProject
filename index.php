@@ -1,11 +1,6 @@
 <?php
 declare(strict_types=1);
 
-$frontend = __DIR__ . '/index.html';
+require_once __DIR__ . '/includes/init.php';
 
-if (!is_file($frontend)) {
-    http_response_code(404);
-    exit('File index.html tidak ditemukan.');
-}
-
-readfile($frontend);
+redirect(url(current_user() ? 'dashboard/' : 'login/'));
