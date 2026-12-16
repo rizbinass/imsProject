@@ -5,20 +5,20 @@ require_once __DIR__ . '/../includes/init.php';
 require_login();
 
 $pdo = db();
-$totalBarang = (int) $pdo->query('SELECT COUNT(*) FROM `barang`')->fetchColumn();
-$totalStok = (int) $pdo->query('SELECT COALESCE(SUM(`stok`), 0) FROM `barang`')->fetchColumn();
-$tipisCount = (int) $pdo->query('SELECT COUNT(*) FROM `barang` WHERE `stok` <= `stok_minimum`')->fetchColumn();
+$totalBarang = (int) $pdo->query('SELECT COUNT(*) FROM barang')->fetchColumn();
+$totalStok = (int) $pdo->query('SELECT COALESCE(SUM(stok), 0) FROM barang')->fetchColumn();
+$tipisCount = (int) $pdo->query('SELECT COUNT(*) FROM barang WHERE stok <= stok_minimum')->fetchColumn();
 
-$stmt = $pdo->prepare('SELECT COUNT(*) FROM `transaksi` WHERE DATE(`tanggal_transaksi`) = ?');
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM transaksi WHERE tanggal_transaksi::date = ?');
 $stmt->execute([date('Y-m-d')]);
 $trxHariIni = (int) $stmt->fetchColumn();
 
 $act = $pdo->query(
-    'SELECT t.*, b.`nama_barang`, b.`kode`
-     FROM `transaksi` t LEFT JOIN `barang` b ON b.`id_barang` = t.`id_barang`
-     ORDER BY t.`tanggal_transaksi` DESC, t.`id_transaksi` DESC LIMIT 5'
+    'SELECT t.*, b.nama_barang, b.kode
+     FROM transaksi t LEFT JOIN barang b ON b.id_barang = t.id_barang
+     ORDER BY t.tanggal_transaksi DESC, t.id_transaksi DESC LIMIT 5'
 )->fetchAll();
-$paling = $pdo->query('SELECT * FROM `barang` ORDER BY `stok` ASC, `id_barang` ASC LIMIT 5')->fetchAll();
+$paling = $pdo->query('SELECT * FROM barang ORDER BY stok ASC, id_barang ASC LIMIT 5')->fetchAll();
 
 $title = 'Dashboard';
 $active = 'dashboard';

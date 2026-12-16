@@ -5,7 +5,7 @@ $u = current_user();
 $appSettings = settings();
 $hasAlert = false;
 if ($appSettings['notif']) {
-    $hasAlert = (int) db()->query('SELECT COUNT(*) FROM `barang` WHERE `stok` <= `stok_minimum`')->fetchColumn() > 0;
+    $hasAlert = (int) db()->query('SELECT COUNT(*) FROM barang WHERE stok <= stok_minimum')->fetchColumn() > 0;
 }
 
 $menu = [

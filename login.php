@@ -13,7 +13,7 @@ if (is_post()) {
     if ($username === '' || $password === '') {
         $err = 'Username dan password wajib diisi.';
     } else {
-        $stmt = db()->prepare('SELECT * FROM `pengguna` WHERE LOWER(`username`) = LOWER(?) LIMIT 1');
+        $stmt = db()->prepare('SELECT * FROM pengguna WHERE LOWER(username) = LOWER(?) LIMIT 1');
         $stmt->execute([$username]);
         $akun = $stmt->fetch();
         if (!$akun || !password_verify($password, (string) $akun['password'])) {
@@ -23,7 +23,7 @@ if (is_post()) {
         } else {
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int) $akun['id_pengguna'];
-            $stmt = db()->prepare('UPDATE `pengguna` SET `terakhir_login` = ? WHERE `id_pengguna` = ?');
+            $stmt = db()->prepare('UPDATE pengguna SET terakhir_login = ? WHERE id_pengguna = ?');
             $stmt->execute([date('Y-m-d H:i:s'), (int) $akun['id_pengguna']]);
             redirect(url('pages/dashboard.php'));
         }

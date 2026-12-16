@@ -23,7 +23,7 @@ if (is_post()) {
         if ($nama === '') {
             $err = 'Nama Kategori wajib diisi.';
         } else {
-            $stmt = $pdo->prepare('SELECT COUNT(*) FROM `kategori` WHERE LOWER(`nama_kategori`) = LOWER(?) AND `id_kategori` <> ?');
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM kategori WHERE LOWER(nama_kategori) = LOWER(?) AND id_kategori <> ?');
             $stmt->execute([$nama, $id]);
             if ((int) $stmt->fetchColumn() > 0) {
                 $err = 'Kategori sudah ada.';
@@ -31,10 +31,10 @@ if (is_post()) {
         }
         if ($err === '') {
             if ($id > 0) {
-                $stmt = $pdo->prepare('UPDATE `kategori` SET `nama_kategori` = ? WHERE `id_kategori` = ?');
+                $stmt = $pdo->prepare('UPDATE kategori SET nama_kategori = ? WHERE id_kategori = ?');
                 $stmt->execute([$nama, $id]);
             } else {
-                $stmt = $pdo->prepare('INSERT INTO `kategori` (`nama_kategori`) VALUES (?)');
+                $stmt = $pdo->prepare('INSERT INTO kategori (nama_kategori) VALUES (?)');
                 $stmt->execute([$nama]);
             }
             flash('Kategori disimpan');
@@ -46,12 +46,12 @@ if (is_post()) {
         $formError = $err;
     } elseif ($action === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM `barang` WHERE `id_kategori` = ?');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM barang WHERE id_kategori = ?');
         $stmt->execute([$id]);
         if ((int) $stmt->fetchColumn() > 0) {
             flash('Kategori masih dipakai oleh barang', true);
         } else {
-            $stmt = $pdo->prepare('DELETE FROM `kategori` WHERE `id_kategori` = ?');
+            $stmt = $pdo->prepare('DELETE FROM kategori WHERE id_kategori = ?');
             $stmt->execute([$id]);
             flash('Kategori dihapus');
         }
@@ -61,7 +61,7 @@ if (is_post()) {
 
 if ($formMode === null) {
     if (isset($_GET['edit'])) {
-        $stmt = $pdo->prepare('SELECT * FROM `kategori` WHERE `id_kategori` = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT * FROM kategori WHERE id_kategori = ? LIMIT 1');
         $stmt->execute([(int) $_GET['edit']]);
         $item = $stmt->fetch();
         if (!$item) {
@@ -80,10 +80,10 @@ $q = trim((string) ($_GET['q'] ?? ''));
 $where = '';
 $params = [];
 if ($q !== '') {
-    $where = 'WHERE LOWER(k.`nama_kategori`) LIKE LOWER(?)';
+    $where = 'WHERE LOWER(k.nama_kategori) LIKE LOWER(?)';
     $params[] = '%' . $q . '%';
 }
-$stmt = $pdo->prepare("SELECT COUNT(*) FROM `kategori` k $where");
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM kategori k $where");
 $stmt->execute($params);
 $total = (int) $stmt->fetchColumn();
 $per = 5;
@@ -92,8 +92,8 @@ $page = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
 $offset = ($page - 1) * $per;
 
 $stmt = $pdo->prepare(
-    "SELECT k.*, (SELECT COUNT(*) FROM `barang` b WHERE b.`id_kategori` = k.`id_kategori`) AS jumlah
-     FROM `kategori` k $where ORDER BY k.`id_kategori` ASC LIMIT $per OFFSET $offset"
+    "SELECT k.*, (SELECT COUNT(*) FROM barang b WHERE b.id_kategori = k.id_kategori) AS jumlah
+     FROM kategori k $where ORDER BY k.id_kategori ASC LIMIT $per OFFSET $offset"
 );
 $stmt->execute($params);
 $rows = $stmt->fetchAll();

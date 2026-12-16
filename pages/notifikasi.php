@@ -9,11 +9,11 @@ $appSettings = settings();
 $list = [];
 if ($appSettings['notif']) {
     $list = $pdo->query(
-        'SELECT b.*, l.`nama_lokasi`
-         FROM `barang` b
-         LEFT JOIN `lokasi_gudang` l ON l.`id_lokasi` = b.`id_lokasi`
-         WHERE b.`stok` <= b.`stok_minimum`
-         ORDER BY b.`stok` ASC, b.`id_barang` ASC'
+        'SELECT b.*, l.nama_lokasi
+         FROM barang b
+         LEFT JOIN lokasi_gudang l ON l.id_lokasi = b.id_lokasi
+         WHERE b.stok <= b.stok_minimum
+         ORDER BY b.stok ASC, b.id_barang ASC'
     )->fetchAll();
 }
 

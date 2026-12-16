@@ -19,7 +19,7 @@ if (is_post()) {
     } elseif (!preg_match('/^[A-Za-z0-9_]{4,20}$/', $username)) {
         $err = 'Username 4-20 karakter: huruf, angka, atau _ (tanpa spasi).';
     } else {
-        $stmt = db()->prepare('SELECT COUNT(*) FROM `pengguna` WHERE LOWER(`username`) = LOWER(?)');
+        $stmt = db()->prepare('SELECT COUNT(*) FROM pengguna WHERE LOWER(username) = LOWER(?)');
         $stmt->execute([$username]);
         if ((int) $stmt->fetchColumn() > 0) {
             $err = 'Username sudah dipakai.';
@@ -29,7 +29,7 @@ if (is_post()) {
             $err = 'Konfirmasi password tidak sama.';
         } else {
             $stmt = db()->prepare(
-                'INSERT INTO `pengguna` (`nama_pengguna`, `email`, `username`, `password`, `role`, `status`)
+                'INSERT INTO pengguna (nama_pengguna, email, username, password, role, status)
                  VALUES (?, ?, ?, ?, ?, 1)'
             );
             $stmt->execute([$nama, '', $username, password_hash($password, PASSWORD_DEFAULT), 'petugas']);

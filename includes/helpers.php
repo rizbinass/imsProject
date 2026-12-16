@@ -160,8 +160,8 @@ function settings(): array
         return $cache;
     }
     $rows = db()->query(
-        "SELECT `nama_pengaturan`, `nilai` FROM `pengaturan`
-         WHERE `nama_pengaturan` IN ('stok_minimum', 'notifikasi')"
+        "SELECT nama_pengaturan, nilai FROM pengaturan
+         WHERE nama_pengaturan IN ('stok_minimum', 'notifikasi')"
     )->fetchAll(PDO::FETCH_KEY_PAIR);
     $cache = [
         'min' => max(0, (int) ($rows['stok_minimum'] ?? 10)),
@@ -173,13 +173,13 @@ function settings(): array
 function setting_save(string $name, string $value): void
 {
     $pdo = db();
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM `pengaturan` WHERE `nama_pengaturan` = ?');
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM pengaturan WHERE nama_pengaturan = ?');
     $stmt->execute([$name]);
     if ((int) $stmt->fetchColumn() === 0) {
-        $stmt = $pdo->prepare('INSERT INTO `pengaturan` (`nama_pengaturan`, `nilai`) VALUES (?, ?)');
+        $stmt = $pdo->prepare('INSERT INTO pengaturan (nama_pengaturan, nilai) VALUES (?, ?)');
         $stmt->execute([$name, $value]);
     } else {
-        $stmt = $pdo->prepare('UPDATE `pengaturan` SET `nilai` = ? WHERE `nama_pengaturan` = ?');
+        $stmt = $pdo->prepare('UPDATE pengaturan SET nilai = ? WHERE nama_pengaturan = ?');
         $stmt->execute([$value, $name]);
     }
 }

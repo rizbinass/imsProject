@@ -46,10 +46,10 @@ if (is_post()) {
             $foto = 'data:' . $mime . ';base64,' . base64_encode($raw);
         }
         if ($foto !== null) {
-            $stmt = $pdo->prepare('UPDATE `pengguna` SET `nama_pengguna` = ?, `email` = ?, `foto` = ? WHERE `id_pengguna` = ?');
+            $stmt = $pdo->prepare('UPDATE pengguna SET nama_pengguna = ?, email = ?, foto = ? WHERE id_pengguna = ?');
             $stmt->execute([$nama, $email, $foto, (int) $me['id_pengguna']]);
         } else {
-            $stmt = $pdo->prepare('UPDATE `pengguna` SET `nama_pengguna` = ?, `email` = ? WHERE `id_pengguna` = ?');
+            $stmt = $pdo->prepare('UPDATE pengguna SET nama_pengguna = ?, email = ? WHERE id_pengguna = ?');
             $stmt->execute([$nama, $email, (int) $me['id_pengguna']]);
         }
         flash('Profil disimpan');
@@ -73,7 +73,7 @@ if (is_post()) {
             flash($err, true);
             redirect(url('pages/pengaturan.php'));
         }
-        $stmt = $pdo->prepare('UPDATE `pengguna` SET `password` = ? WHERE `id_pengguna` = ?');
+        $stmt = $pdo->prepare('UPDATE pengguna SET password = ? WHERE id_pengguna = ?');
         $stmt->execute([password_hash($baru, PASSWORD_DEFAULT), (int) $me['id_pengguna']]);
         flash('Password berhasil diubah');
         redirect(url('pages/pengaturan.php'));

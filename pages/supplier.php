@@ -35,12 +35,12 @@ if (is_post()) {
         if ($err === '') {
             if ($id > 0) {
                 $stmt = $pdo->prepare(
-                    'UPDATE `supplier` SET `nama_supplier` = ?, `kontak` = ?, `telepon` = ?, `alamat` = ? WHERE `id_supplier` = ?'
+                    'UPDATE supplier SET nama_supplier = ?, kontak = ?, telepon = ?, alamat = ? WHERE id_supplier = ?'
                 );
                 $stmt->execute([$d['nama'], $d['kontak'], $d['telepon'], $d['alamat'], $id]);
             } else {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO `supplier` (`nama_supplier`, `kontak`, `telepon`, `alamat`) VALUES (?, ?, ?, ?)'
+                    'INSERT INTO supplier (nama_supplier, kontak, telepon, alamat) VALUES (?, ?, ?, ?)'
                 );
                 $stmt->execute([$d['nama'], $d['kontak'], $d['telepon'], $d['alamat']]);
             }
@@ -53,8 +53,10 @@ if (is_post()) {
         $formError = $err;
     } elseif ($action === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare('DELETE FROM `supplier` WHERE `id_supplier` = ?');
-        $stmt->execute([$id]);
+        $pdo->beginTransaction();
+        $pdo->prepare('UPDATE transaksi SET id_supplier = NULL WHERE id_supplier = ?')->execute([$id]);
+        $pdo->prepare('DELETE FROM supplier WHERE id_supplier = ?')->execute([$id]);
+        $pdo->commit();
         flash('Supplier dihapus');
         redirect($back);
     }
@@ -62,7 +64,7 @@ if (is_post()) {
 
 if ($formMode === null) {
     if (isset($_GET['edit'])) {
-        $stmt = $pdo->prepare('SELECT * FROM `supplier` WHERE `id_supplier` = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT * FROM supplier WHERE id_supplier = ? LIMIT 1');
         $stmt->execute([(int) $_GET['edit']]);
         $item = $stmt->fetch();
         if (!$item) {
@@ -86,10 +88,10 @@ $q = trim((string) ($_GET['q'] ?? ''));
 $where = '';
 $params = [];
 if ($q !== '') {
-    $where = 'WHERE LOWER(`nama_supplier`) LIKE LOWER(?)';
+    $where = 'WHERE LOWER(nama_supplier) LIKE LOWER(?)';
     $params[] = '%' . $q . '%';
 }
-$stmt = $pdo->prepare("SELECT COUNT(*) FROM `supplier` $where");
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM supplier $where");
 $stmt->execute($params);
 $total = (int) $stmt->fetchColumn();
 $per = 3;
@@ -97,7 +99,7 @@ $pages = max(1, (int) ceil($total / $per));
 $page = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
 $offset = ($page - 1) * $per;
 
-$stmt = $pdo->prepare("SELECT * FROM `supplier` $where ORDER BY `id_supplier` ASC LIMIT $per OFFSET $offset");
+$stmt = $pdo->prepare("SELECT * FROM supplier $where ORDER BY id_supplier ASC LIMIT $per OFFSET $offset");
 $stmt->execute($params);
 $rows = $stmt->fetchAll();
 

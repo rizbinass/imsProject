@@ -11,7 +11,7 @@ function current_user(): ?array
     if ($id <= 0) {
         return $cached = null;
     }
-    $stmt = db()->prepare('SELECT * FROM `pengguna` WHERE `id_pengguna` = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT * FROM pengguna WHERE id_pengguna = ? LIMIT 1');
     $stmt->execute([$id]);
     $user = $stmt->fetch();
     if (!$user || (int) $user['status'] !== 1) {
@@ -30,14 +30,14 @@ function is_admin(): bool
 function require_login(): void
 {
     if (!current_user()) {
-        redirect(url('login/'));
+        redirect(url('login.php'));
     }
 }
 
 function guest_only(): void
 {
     if (current_user()) {
-        redirect(url('dashboard/'));
+        redirect(url('pages/dashboard.php'));
     }
 }
 
@@ -45,6 +45,6 @@ function require_admin(): void
 {
     if (!is_admin()) {
         flash('Halaman ini hanya untuk Administrator', true);
-        redirect(url('dashboard/'));
+        redirect(url('pages/dashboard.php'));
     }
 }

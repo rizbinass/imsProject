@@ -40,14 +40,14 @@ if (is_post()) {
             $err = 'Stok tidak boleh negatif.';
         }
         if ($err === '') {
-            $stmt = $pdo->prepare('SELECT COUNT(*) FROM `barang` WHERE LOWER(`kode`) = LOWER(?) AND `id_barang` <> ?');
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM barang WHERE LOWER(kode) = LOWER(?) AND id_barang <> ?');
             $stmt->execute([$d['kode'], $id]);
             if ((int) $stmt->fetchColumn() > 0) {
                 $err = 'Kode barang sudah dipakai.';
             }
         }
         if ($err === '') {
-            $stmt = $pdo->prepare('SELECT `id_kategori` FROM `kategori` WHERE `nama_kategori` = ? LIMIT 1');
+            $stmt = $pdo->prepare('SELECT id_kategori FROM kategori WHERE nama_kategori = ? LIMIT 1');
             $stmt->execute([$d['kategori']]);
             $idKategori = $stmt->fetchColumn();
             if ($idKategori === false) {
@@ -56,28 +56,28 @@ if (is_post()) {
         }
         if ($err === '') {
             $stmt = $pdo->prepare(
-                'SELECT `id_lokasi` FROM `lokasi_gudang`
-                 WHERE LOWER(`nama_lokasi`) IN (LOWER(?), LOWER(CONCAT(\'Rak \', ?))) LIMIT 1'
+                "SELECT id_lokasi FROM lokasi_gudang
+                 WHERE LOWER(nama_lokasi) IN (LOWER(?), LOWER('Rak ' || ?::text)) LIMIT 1"
             );
             $stmt->execute([$d['lokasi'], $d['lokasi']]);
             $idLokasi = $stmt->fetchColumn();
             if ($idLokasi === false) {
-                $stmt = $pdo->prepare('INSERT INTO `lokasi_gudang` (`nama_lokasi`) VALUES (?)');
+                $stmt = $pdo->prepare('INSERT INTO lokasi_gudang (nama_lokasi) VALUES (?) RETURNING id_lokasi');
                 $stmt->execute([$d['lokasi']]);
-                $idLokasi = $pdo->lastInsertId();
+                $idLokasi = $stmt->fetchColumn();
             }
         }
         if ($err === '') {
             if ($id > 0) {
                 $stmt = $pdo->prepare(
-                    'UPDATE `barang`
-                     SET `kode` = ?, `id_kategori` = ?, `id_lokasi` = ?, `nama_barang` = ?, `stok` = ?, `stok_minimum` = ?
-                     WHERE `id_barang` = ?'
+                    'UPDATE barang
+                     SET kode = ?, id_kategori = ?, id_lokasi = ?, nama_barang = ?, stok = ?, stok_minimum = ?
+                     WHERE id_barang = ?'
                 );
                 $stmt->execute([$d['kode'], $idKategori, $idLokasi, $d['nama'], (int) $d['stok'], (int) $d['min'], $id]);
             } else {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO `barang` (`kode`, `id_kategori`, `id_lokasi`, `nama_barang`, `stok`, `stok_minimum`)
+                    'INSERT INTO barang (kode, id_kategori, id_lokasi, nama_barang, stok, stok_minimum)
                      VALUES (?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([$d['kode'], $idKategori, $idLokasi, $d['nama'], (int) $d['stok'], (int) $d['min']]);
@@ -91,12 +91,12 @@ if (is_post()) {
         $formError = $err;
     } elseif ($action === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM `transaksi` WHERE `id_barang` = ?');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM transaksi WHERE id_barang = ?');
         $stmt->execute([$id]);
         if ((int) $stmt->fetchColumn() > 0) {
             flash('Barang tidak bisa dihapus karena memiliki riwayat transaksi', true);
         } else {
-            $stmt = $pdo->prepare('DELETE FROM `barang` WHERE `id_barang` = ?');
+            $stmt = $pdo->prepare('DELETE FROM barang WHERE id_barang = ?');
             $stmt->execute([$id]);
             flash('Barang dihapus');
         }
@@ -108,11 +108,11 @@ if ($formMode === null) {
     if (isset($_GET['edit'])) {
         $id = (int) $_GET['edit'];
         $stmt = $pdo->prepare(
-            'SELECT b.*, k.`nama_kategori`, l.`nama_lokasi`
-             FROM `barang` b
-             LEFT JOIN `kategori` k ON k.`id_kategori` = b.`id_kategori`
-             LEFT JOIN `lokasi_gudang` l ON l.`id_lokasi` = b.`id_lokasi`
-             WHERE b.`id_barang` = ? LIMIT 1'
+            'SELECT b.*, k.nama_kategori, l.nama_lokasi
+             FROM barang b
+             LEFT JOIN kategori k ON k.id_kategori = b.id_kategori
+             LEFT JOIN lokasi_gudang l ON l.id_lokasi = b.id_lokasi
+             WHERE b.id_barang = ? LIMIT 1'
         );
         $stmt->execute([$id]);
         $item = $stmt->fetch();
@@ -132,7 +132,7 @@ if ($formMode === null) {
         ];
     } elseif (isset($_GET['add'])) {
         $formMode = 'add';
-        $maxId = (int) $pdo->query('SELECT COALESCE(MAX(`id_barang`), 0) FROM `barang`')->fetchColumn();
+        $maxId = (int) $pdo->query('SELECT COALESCE(MAX(id_barang), 0) FROM barang')->fetchColumn();
         $formValues = [
             'kode' => 'BRG-' . str_pad((string) ($maxId + 1), 3, '0', STR_PAD_LEFT),
             'nama' => '',
@@ -144,25 +144,25 @@ if ($formMode === null) {
     }
 }
 
-$kategoris = $pdo->query('SELECT * FROM `kategori` ORDER BY `id_kategori` ASC')->fetchAll();
+$kategoris = $pdo->query('SELECT * FROM kategori ORDER BY id_kategori ASC')->fetchAll();
 $q = trim((string) ($_GET['q'] ?? ''));
 $kat = trim((string) ($_GET['kat'] ?? ''));
 
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = '(b.`nama_barang` LIKE ? OR b.`kode` LIKE ?)';
+    $where[] = '(b.nama_barang ILIKE ? OR b.kode ILIKE ?)';
     $params[] = '%' . $q . '%';
     $params[] = '%' . $q . '%';
 }
 if ($kat !== '') {
-    $where[] = 'k.`nama_kategori` = ?';
+    $where[] = 'k.nama_kategori = ?';
     $params[] = $kat;
 }
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
 $stmt = $pdo->prepare(
-    "SELECT COUNT(*) FROM `barang` b LEFT JOIN `kategori` k ON k.`id_kategori` = b.`id_kategori` $whereSql"
+    "SELECT COUNT(*) FROM barang b LEFT JOIN kategori k ON k.id_kategori = b.id_kategori $whereSql"
 );
 $stmt->execute($params);
 $total = (int) $stmt->fetchColumn();
@@ -172,12 +172,12 @@ $page = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
 $offset = ($page - 1) * $per;
 
 $stmt = $pdo->prepare(
-    "SELECT b.*, k.`nama_kategori`, l.`nama_lokasi`
-     FROM `barang` b
-     LEFT JOIN `kategori` k ON k.`id_kategori` = b.`id_kategori`
-     LEFT JOIN `lokasi_gudang` l ON l.`id_lokasi` = b.`id_lokasi`
+    "SELECT b.*, k.nama_kategori, l.nama_lokasi
+     FROM barang b
+     LEFT JOIN kategori k ON k.id_kategori = b.id_kategori
+     LEFT JOIN lokasi_gudang l ON l.id_lokasi = b.id_lokasi
      $whereSql
-     ORDER BY b.`id_barang` ASC
+     ORDER BY b.id_barang ASC
      LIMIT $per OFFSET $offset"
 );
 $stmt->execute($params);

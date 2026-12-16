@@ -30,7 +30,7 @@ if (is_post()) {
         $id = (int) ($_POST['id'] ?? 0);
         $existing = null;
         if ($id > 0) {
-            $stmt = $pdo->prepare('SELECT * FROM `pengguna` WHERE `id_pengguna` = ? LIMIT 1');
+            $stmt = $pdo->prepare('SELECT * FROM pengguna WHERE id_pengguna = ? LIMIT 1');
             $stmt->execute([$id]);
             $existing = $stmt->fetch() ?: null;
             if (!$existing) {
@@ -64,7 +64,7 @@ if (is_post()) {
             $err = 'Data peran atau status tidak valid.';
         }
         if ($err === '') {
-            $stmt = $pdo->prepare('SELECT COUNT(*) FROM `pengguna` WHERE LOWER(`username`) = LOWER(?) AND `id_pengguna` <> ?');
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM pengguna WHERE LOWER(username) = LOWER(?) AND id_pengguna <> ?');
             $stmt->execute([$d['username'], $id]);
             if ((int) $stmt->fetchColumn() > 0) {
                 $err = 'Username sudah dipakai.';
@@ -82,12 +82,12 @@ if (is_post()) {
             $statusBit = $d['status'] === 'Aktif' ? 1 : 0;
             if ($existing) {
                 $stmt = $pdo->prepare(
-                    'UPDATE `pengguna` SET `nama_pengguna` = ?, `username` = ?, `role` = ?, `status` = ? WHERE `id_pengguna` = ?'
+                    'UPDATE pengguna SET nama_pengguna = ?, username = ?, role = ?, status = ? WHERE id_pengguna = ?'
                 );
                 $stmt->execute([$d['nama'], $d['username'], $roleEnum, $statusBit, $id]);
             } else {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO `pengguna` (`nama_pengguna`, `email`, `username`, `password`, `role`, `status`, `foto`)
+                    'INSERT INTO pengguna (nama_pengguna, email, username, password, role, status, foto)
                      VALUES (?, ?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([
@@ -109,7 +109,7 @@ if (is_post()) {
         $formError = $err;
     } elseif ($action === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare('SELECT * FROM `pengguna` WHERE `id_pengguna` = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT * FROM pengguna WHERE id_pengguna = ? LIMIT 1');
         $stmt->execute([$id]);
         $target = $stmt->fetch();
         if (!$target) {
@@ -120,7 +120,7 @@ if (is_post()) {
             redirect($back);
         }
         if ($target['role'] === 'admin') {
-            $admins = (int) $pdo->query("SELECT COUNT(*) FROM `pengguna` WHERE `role` = 'admin'")->fetchColumn();
+            $admins = (int) $pdo->query("SELECT COUNT(*) FROM pengguna WHERE role = 'admin'")->fetchColumn();
             if ($admins < 2) {
                 flash('Harus ada minimal satu Administrator', true);
                 redirect($back);
@@ -128,9 +128,9 @@ if (is_post()) {
         }
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare('UPDATE `transaksi` SET `id_pengguna` = NULL WHERE `id_pengguna` = ?');
+            $stmt = $pdo->prepare('UPDATE transaksi SET id_pengguna = NULL WHERE id_pengguna = ?');
             $stmt->execute([$id]);
-            $stmt = $pdo->prepare('DELETE FROM `pengguna` WHERE `id_pengguna` = ?');
+            $stmt = $pdo->prepare('DELETE FROM pengguna WHERE id_pengguna = ?');
             $stmt->execute([$id]);
             $pdo->commit();
         } catch (Throwable $e) {
@@ -144,7 +144,7 @@ if (is_post()) {
 
 if ($formMode === null) {
     if (isset($_GET['edit'])) {
-        $stmt = $pdo->prepare('SELECT * FROM `pengguna` WHERE `id_pengguna` = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT * FROM pengguna WHERE id_pengguna = ? LIMIT 1');
         $stmt->execute([(int) $_GET['edit']]);
         $item = $stmt->fetch();
         if (!$item) {
@@ -179,23 +179,23 @@ if (!in_array($p, $roles, true)) {
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = '(LOWER(`nama_pengguna`) LIKE LOWER(?) OR LOWER(`username`) LIKE LOWER(?))';
+    $where[] = '(LOWER(nama_pengguna) LIKE LOWER(?) OR LOWER(username) LIKE LOWER(?))';
     $params[] = '%' . $q . '%';
     $params[] = '%' . $q . '%';
 }
 if ($p !== '') {
-    $where[] = '`role` = ?';
+    $where[] = 'role = ?';
     $params[] = role_enum($p);
 }
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
-$stmt = $pdo->prepare("SELECT COUNT(*) FROM `pengguna` $whereSql");
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM pengguna $whereSql");
 $stmt->execute($params);
 $total = (int) $stmt->fetchColumn();
 $per = 5;
 $pages = max(1, (int) ceil($total / $per));
 $page = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
 $offset = ($page - 1) * $per;
-$stmt = $pdo->prepare("SELECT * FROM `pengguna` $whereSql ORDER BY `id_pengguna` ASC LIMIT $per OFFSET $offset");
+$stmt = $pdo->prepare("SELECT * FROM pengguna $whereSql ORDER BY id_pengguna ASC LIMIT $per OFFSET $offset");
 $stmt->execute($params);
 $rows = $stmt->fetchAll();
 

@@ -25,7 +25,7 @@ if (is_post()) {
         }
         $existing = null;
         if ($err === '' && $id > 0) {
-            $stmt = $pdo->prepare('SELECT * FROM `lokasi_gudang` WHERE `id_lokasi` = ? LIMIT 1');
+            $stmt = $pdo->prepare('SELECT * FROM lokasi_gudang WHERE id_lokasi = ? LIMIT 1');
             $stmt->execute([$id]);
             $existing = $stmt->fetch() ?: null;
             if (!$existing) {
@@ -34,7 +34,7 @@ if (is_post()) {
         }
         if ($err === '') {
             $nama = 'Rak ' . $kode;
-            $stmt = $pdo->prepare('SELECT COUNT(*) FROM `lokasi_gudang` WHERE LOWER(`nama_lokasi`) = LOWER(?) AND `id_lokasi` <> ?');
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM lokasi_gudang WHERE LOWER(nama_lokasi) = LOWER(?) AND id_lokasi <> ?');
             $stmt->execute([$nama, $id]);
             if ((int) $stmt->fetchColumn() > 0) {
                 $err = 'Kode rak sudah dipakai.';
@@ -45,7 +45,7 @@ if (is_post()) {
             $redirectTo = $back;
             if ($existing) {
                 $oldName = (string) $existing['nama_lokasi'];
-                $stmt = $pdo->prepare('UPDATE `lokasi_gudang` SET `nama_lokasi` = ? WHERE `id_lokasi` = ?');
+                $stmt = $pdo->prepare('UPDATE lokasi_gudang SET nama_lokasi = ? WHERE id_lokasi = ?');
                 $stmt->execute([$nama, $id]);
                 if ($oldName !== $nama) {
                     $parts = parse_url($redirectTo);
@@ -60,7 +60,7 @@ if (is_post()) {
                     $redirectTo = url('pages/lokasi.php') . ($query ? '?' . http_build_query($query) : '');
                 }
             } else {
-                $stmt = $pdo->prepare('INSERT INTO `lokasi_gudang` (`nama_lokasi`) VALUES (?)');
+                $stmt = $pdo->prepare('INSERT INTO lokasi_gudang (nama_lokasi) VALUES (?)');
                 $stmt->execute([$nama]);
             }
             flash('Lokasi disimpan');
@@ -72,12 +72,12 @@ if (is_post()) {
         $formError = $err;
     } elseif ($action === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM `barang` WHERE `id_lokasi` = ?');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM barang WHERE id_lokasi = ?');
         $stmt->execute([$id]);
         if ((int) $stmt->fetchColumn() > 0) {
             flash('Lokasi masih dipakai oleh barang', true);
         } else {
-            $stmt = $pdo->prepare('DELETE FROM `lokasi_gudang` WHERE `id_lokasi` = ?');
+            $stmt = $pdo->prepare('DELETE FROM lokasi_gudang WHERE id_lokasi = ?');
             $stmt->execute([$id]);
             flash('Lokasi dihapus');
         }
@@ -87,7 +87,7 @@ if (is_post()) {
 
 if ($formMode === null) {
     if (isset($_GET['edit'])) {
-        $stmt = $pdo->prepare('SELECT * FROM `lokasi_gudang` WHERE `id_lokasi` = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT * FROM lokasi_gudang WHERE id_lokasi = ? LIMIT 1');
         $stmt->execute([(int) $_GET['edit']]);
         $item = $stmt->fetch();
         if (!$item) {
@@ -102,8 +102,8 @@ if ($formMode === null) {
     }
 }
 
-$all = $pdo->query('SELECT * FROM `lokasi_gudang` ORDER BY `id_lokasi` ASC')->fetchAll();
-$counts = $pdo->query('SELECT `id_lokasi`, COUNT(*) FROM `barang` GROUP BY `id_lokasi`')->fetchAll(PDO::FETCH_KEY_PAIR);
+$all = $pdo->query('SELECT * FROM lokasi_gudang ORDER BY id_lokasi ASC')->fetchAll();
+$counts = $pdo->query('SELECT id_lokasi, COUNT(*) FROM barang GROUP BY id_lokasi')->fetchAll(PDO::FETCH_KEY_PAIR);
 foreach ($all as &$l) {
     $l['kode'] = lokasi_kode($l['nama_lokasi']);
     $l['jumlah'] = (int) ($counts[$l['id_lokasi']] ?? 0);
@@ -129,9 +129,9 @@ $rows = array_slice($filtered, $offset, $per);
 $rakParam = trim((string) ($_GET['rak'] ?? ''));
 $rakDipilih = $rakParam !== '' ? $rakParam : 'Rak B2';
 $stmt = $pdo->prepare(
-    'SELECT b.`nama_barang`
-     FROM `barang` b JOIN `lokasi_gudang` l ON l.`id_lokasi` = b.`id_lokasi`
-     WHERE l.`nama_lokasi` = ? ORDER BY b.`id_barang` ASC'
+    'SELECT b.nama_barang
+     FROM barang b JOIN lokasi_gudang l ON l.id_lokasi = b.id_lokasi
+     WHERE l.nama_lokasi = ? ORDER BY b.id_barang ASC'
 );
 $stmt->execute([$rakDipilih]);
 $rakBarang = $stmt->fetchAll(PDO::FETCH_COLUMN);

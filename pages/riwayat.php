@@ -22,26 +22,26 @@ if (!in_array($j, ['Masuk', 'Keluar'], true)) {
 $where = [];
 $params = [];
 if ($j !== '') {
-    $where[] = 't.`jenis_transaksi` = ?';
+    $where[] = 't.jenis_transaksi = ?';
     $params[] = strtolower($j);
 }
 if ($d1 !== '') {
-    $where[] = 'DATE(t.`tanggal_transaksi`) >= ?';
+    $where[] = 't.tanggal_transaksi::date >= ?';
     $params[] = $d1;
 }
 if ($d2 !== '') {
-    $where[] = 'DATE(t.`tanggal_transaksi`) <= ?';
+    $where[] = 't.tanggal_transaksi::date <= ?';
     $params[] = $d2;
 }
 if ($q !== '') {
-    $where[] = 'LOWER(b.`nama_barang`) LIKE LOWER(?)';
+    $where[] = 'LOWER(b.nama_barang) LIKE LOWER(?)';
     $params[] = '%' . $q . '%';
 }
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-$baseFrom = 'FROM `transaksi` t
-    LEFT JOIN `barang` b ON b.`id_barang` = t.`id_barang`
-    LEFT JOIN `pengguna` p ON p.`id_pengguna` = t.`id_pengguna`';
+$baseFrom = 'FROM transaksi t
+    LEFT JOIN barang b ON b.id_barang = t.id_barang
+    LEFT JOIN pengguna p ON p.id_pengguna = t.id_pengguna';
 
 $stmt = $pdo->prepare("SELECT COUNT(*) $baseFrom $whereSql");
 $stmt->execute($params);
@@ -52,9 +52,9 @@ $page = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
 $offset = ($page - 1) * $per;
 
 $stmt = $pdo->prepare(
-    "SELECT t.*, b.`nama_barang`, p.`nama_pengguna`
+    "SELECT t.*, b.nama_barang, p.nama_pengguna
      $baseFrom $whereSql
-     ORDER BY t.`tanggal_transaksi` DESC, t.`id_transaksi` DESC
+     ORDER BY t.tanggal_transaksi DESC, t.id_transaksi DESC
      LIMIT $per OFFSET $offset"
 );
 $stmt->execute($params);

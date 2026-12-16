@@ -24,29 +24,29 @@ if ($d1 !== '' && $d2 !== '' && $d1 > $d2) {
     $d2Eff = '';
 }
 
-$kategoris = $pdo->query('SELECT `nama_kategori` FROM `kategori` ORDER BY `id_kategori` ASC')->fetchAll(PDO::FETCH_COLUMN);
+$kategoris = $pdo->query('SELECT nama_kategori FROM kategori ORDER BY id_kategori ASC')->fetchAll(PDO::FETCH_COLUMN);
 
 $whereKat = '';
 $paramsKat = [];
 if ($kat !== '') {
-    $whereKat = 'WHERE k.`nama_kategori` = ?';
+    $whereKat = 'WHERE k.nama_kategori = ?';
     $paramsKat[] = $kat;
 }
 
 $stmt = $pdo->prepare(
-    "SELECT COALESCE(SUM(b.`stok`), 0)
-     FROM `barang` b LEFT JOIN `kategori` k ON k.`id_kategori` = b.`id_kategori`
+    "SELECT COALESCE(SUM(b.stok), 0)
+     FROM barang b LEFT JOIN kategori k ON k.id_kategori = b.id_kategori
      $whereKat"
 );
 $stmt->execute($paramsKat);
 $totalStok = (int) $stmt->fetchColumn();
 
-$tipisWhere = $whereKat !== '' ? $whereKat . ' AND b.`stok` <= b.`stok_minimum`' : 'WHERE b.`stok` <= b.`stok_minimum`';
+$tipisWhere = $whereKat !== '' ? $whereKat . ' AND b.stok <= b.stok_minimum' : 'WHERE b.stok <= b.stok_minimum';
 $stmt = $pdo->prepare(
-    "SELECT b.`nama_barang`, b.`stok`, b.`stok_minimum`
-     FROM `barang` b LEFT JOIN `kategori` k ON k.`id_kategori` = b.`id_kategori`
+    "SELECT b.nama_barang, b.stok, b.stok_minimum
+     FROM barang b LEFT JOIN kategori k ON k.id_kategori = b.id_kategori
      $tipisWhere
-     ORDER BY b.`stok` ASC, b.`id_barang` ASC"
+     ORDER BY b.stok ASC, b.id_barang ASC"
 );
 $stmt->execute($paramsKat);
 $tipis = $stmt->fetchAll();
@@ -54,35 +54,35 @@ $tipis = $stmt->fetchAll();
 $whereTrx = [];
 $paramsTrx = [];
 if ($d1Eff !== '') {
-    $whereTrx[] = 'DATE(t.`tanggal_transaksi`) >= ?';
+    $whereTrx[] = 't.tanggal_transaksi::date >= ?';
     $paramsTrx[] = $d1Eff;
 }
 if ($d2Eff !== '') {
-    $whereTrx[] = 'DATE(t.`tanggal_transaksi`) <= ?';
+    $whereTrx[] = 't.tanggal_transaksi::date <= ?';
     $paramsTrx[] = $d2Eff;
 }
 if ($kat !== '') {
-    $whereTrx[] = 'k.`nama_kategori` = ?';
+    $whereTrx[] = 'k.nama_kategori = ?';
     $paramsTrx[] = $kat;
 }
 $trxWhereSql = $whereTrx ? 'WHERE ' . implode(' AND ', $whereTrx) : '';
 $stmt = $pdo->prepare(
     "SELECT COUNT(*)
-     FROM `transaksi` t
-     JOIN `barang` b ON b.`id_barang` = t.`id_barang`
-     LEFT JOIN `kategori` k ON k.`id_kategori` = b.`id_kategori`
+     FROM transaksi t
+     JOIN barang b ON b.id_barang = t.id_barang
+     LEFT JOIN kategori k ON k.id_kategori = b.id_kategori
      $trxWhereSql"
 );
 $stmt->execute($paramsTrx);
 $trxCount = (int) $stmt->fetchColumn();
 
 $stmt = $pdo->prepare(
-    "SELECT k.`nama_kategori`, COALESCE(SUM(b.`stok`), 0) AS stok
-     FROM `kategori` k
-     LEFT JOIN `barang` b ON b.`id_kategori` = k.`id_kategori`
+    "SELECT k.nama_kategori, COALESCE(SUM(b.stok), 0) AS stok
+     FROM kategori k
+     LEFT JOIN barang b ON b.id_kategori = k.id_kategori
      $whereKat
-     GROUP BY k.`id_kategori`, k.`nama_kategori`
-     ORDER BY k.`id_kategori` ASC"
+     GROUP BY k.id_kategori, k.nama_kategori
+     ORDER BY k.id_kategori ASC"
 );
 $stmt->execute($paramsKat);
 $perKat = $stmt->fetchAll();

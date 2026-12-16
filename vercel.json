@@ -1,11 +1,13 @@
 {
   "functions": {
-    "api/*.php": {
-      "runtime": "vercel-php@0.9.0"
+    "api/index.php": {
+      "runtime": "vercel-php@0.9.0",
+      "includeFiles": "**/*.php"
     }
   },
-  "rewrites": [
-    { "source": "/api", "destination": "/api/index.php" },
-    { "source": "/api/:path*", "destination": "/api/index.php" }
+  "routes": [
+    { "src": "/.*\\.php", "dest": "/api/index.php" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
   ]
 }

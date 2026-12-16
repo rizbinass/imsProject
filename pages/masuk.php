@@ -19,7 +19,7 @@ if (is_post()) {
     $selectedKode = trim((string) ($_POST['barang'] ?? ''));
     $jumlah = trim((string) ($_POST['jumlah'] ?? ''));
     $keterangan = trim((string) ($_POST['keterangan'] ?? ''));
-    $stmt = $pdo->prepare('SELECT * FROM `barang` WHERE `kode` = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT * FROM barang WHERE kode = ? LIMIT 1');
     $stmt->execute([$selectedKode]);
     $barang = $stmt->fetch();
     $n = (int) $jumlah;
@@ -35,11 +35,11 @@ if (is_post()) {
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                'UPDATE `barang` SET `stok` = `stok` + ? WHERE `id_barang` = ?'
+                'UPDATE barang SET stok = stok + ? WHERE id_barang = ?'
             );
             $stmt->execute([$jenisDb === 'masuk' ? $n : -$n, (int) $barang['id_barang']]);
             $stmt = $pdo->prepare(
-                'INSERT INTO `transaksi` (`id_barang`, `id_pengguna`, `jenis_transaksi`, `jumlah`, `tanggal_transaksi`, `keterangan`)
+                'INSERT INTO transaksi (id_barang, id_pengguna, jenis_transaksi, jumlah, tanggal_transaksi, keterangan)
                  VALUES (?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
@@ -60,7 +60,7 @@ if (is_post()) {
     }
 }
 
-$barangs = $pdo->query('SELECT * FROM `barang` ORDER BY `id_barang` ASC')->fetchAll();
+$barangs = $pdo->query('SELECT * FROM barang ORDER BY id_barang ASC')->fetchAll();
 $kodeValid = false;
 foreach ($barangs as $b) {
     if ((string) $b['kode'] === $selectedKode) {
@@ -72,9 +72,9 @@ if (!$kodeValid) {
     $selectedKode = $barangs ? (string) $barangs[0]['kode'] : '';
 }
 $lastTransaksi = $pdo->query(
-    'SELECT t.*, b.`nama_barang` FROM `transaksi` t
-     LEFT JOIN `barang` b ON b.`id_barang` = t.`id_barang`
-     ORDER BY t.`tanggal_transaksi` DESC, t.`id_transaksi` DESC LIMIT 3'
+    'SELECT t.*, b.nama_barang FROM transaksi t
+     LEFT JOIN barang b ON b.id_barang = t.id_barang
+     ORDER BY t.tanggal_transaksi DESC, t.id_transaksi DESC LIMIT 3'
 )->fetchAll();
 
 $title = 'Barang Masuk';
