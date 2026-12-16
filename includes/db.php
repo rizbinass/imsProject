@@ -42,6 +42,27 @@ function env_or(string $key, string $default): string
     return ($value === '' || $value === null) ? $default : (string) $value;
 }
 
+function db_config(): array
+{
+    $projectRef = env_or('SUPABASE_PROJECT_REF', '');
+    $host = env_or('DB_HOST', env_or('POSTGRES_POOLER_HOST', env_or('POSTGRES_HOST', '127.0.0.1')));
+    $user = env_or('DB_USER', '');
+    if ($user === '') {
+        $user = str_contains($host, 'pooler.supabase.com') && $projectRef !== ''
+            ? 'postgres.' . $projectRef
+            : env_or('POSTGRES_USER', 'postgres');
+    }
+
+    return [
+        'host' => $host,
+        'port' => env_or('DB_PORT', '5432'),
+        'name' => env_or('DB_NAME', env_or('POSTGRES_DATABASE', 'postgres')),
+        'user' => $user,
+        'pass' => env_or('DB_PASSWORD', env_or('POSTGRES_PASSWORD', '')),
+        'sslmode' => env_or('DB_SSLMODE', 'require'),
+    ];
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -49,12 +70,7 @@ function db(): PDO
         return $pdo;
     }
 
-    $host = env_or('DB_HOST', '127.0.0.1');
-    $port = env_or('DB_PORT', '5432');
-    $name = env_or('DB_NAME', 'postgres');
-    $user = env_or('DB_USER', 'postgres');
-    $pass = env_or('DB_PASSWORD', '');
-    $sslmode = env_or('DB_SSLMODE', 'require');
+    ['host' => $host, 'port' => $port, 'name' => $name, 'user' => $user, 'pass' => $pass, 'sslmode' => $sslmode] = db_config();
 
     $emulate = strtolower(env_or('DB_EMULATE_PREPARES', $port === '6543' ? '1' : '0'));
     $options = [
