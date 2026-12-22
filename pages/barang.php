@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/init.php';
 require_login();
+$canEdit = guard_master_write('pages/barang.php');
 
 $pdo = db();
 $appSettings = settings();
@@ -198,13 +199,15 @@ require __DIR__ . '/../includes/shell.php';
         <?php endforeach; ?>
       </select>
     </form>
+    <?php if ($canEdit): ?>
     <a href="<?= e(page_url_with(['add' => 1], ['edit', 'export'])) ?>" class="btn btn-primary btn-sm !py-2.5">Tambah Barang</a>
+    <?php endif; ?>
   </div>
   <div class="bg-[#EFF2F5] rounded-xl mt-9 overflow-hidden">
     <div class="table-wrap">
       <div id="tb">
         <?php $cols = 'grid-cols-[100px_1.6fr_1fr_90px_70px_110px_130px]'; ?>
-        <div class="thead grid <?= $cols ?> gap-2 px-4 py-2 text-[15px]"><span>Kode</span><span>Nama Barang</span><span>Kategori</span><span>Lokasi</span><span>Stok</span><span>Status</span><span class="text-center">Aksi</span></div>
+        <div class="thead grid <?= $cols ?> gap-2 px-4 py-2 text-[15px]"><span>Kode</span><span>Nama Barang</span><span>Kategori</span><span>Lokasi</span><span>Stok</span><span>Status</span><?php if ($canEdit): ?><span class="text-center">Aksi</span><?php else: ?><span></span><?php endif; ?></div>
         <?php if (!$rows): ?>
           <p class="p-6 text-center text-gray-500 text-sm">Barang tidak ditemukan.</p>
         <?php endif; ?>
@@ -217,6 +220,7 @@ require __DIR__ . '/../includes/shell.php';
             <span><?= e($b['nama_lokasi'] ?? '') ?></span>
             <span><?= (int) $b['stok'] ?></span>
             <span><span class="pill pill-sq pill-<?= strtolower($st) ?>"><?= e($st) ?></span></span>
+            <?php if ($canEdit): ?>
             <span class="flex gap-2 justify-center">
               <a href="<?= e(page_url_with(['edit' => (int) $b['id_barang']], ['add', 'export'])) ?>" class="btn btn-primary btn-sm">Ubah</a>
               <form method="post" action="<?= e(url('pages/barang.php')) ?>" style="display:inline" data-confirm="Hapus barang ini?">
@@ -227,6 +231,9 @@ require __DIR__ . '/../includes/shell.php';
                 <button class="btn-trash" aria-label="Hapus"><?= ico('trash') ?></button>
               </form>
             </span>
+            <?php else: ?>
+            <span></span>
+            <?php endif; ?>
           </div>
         <?php endforeach; ?>
         <div class="flex items-center justify-between p-4 text-[14px] text-gray-400">

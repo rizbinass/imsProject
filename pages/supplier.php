@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/init.php';
 require_login();
+$canEdit = guard_master_write('pages/supplier.php');
 
 $pdo = db();
 $formMode = null;
@@ -112,13 +113,15 @@ require __DIR__ . '/../includes/shell.php';
     <form method="get" action="<?= e(url('pages/supplier.php')) ?>" data-autosubmit class="flex flex-1">
       <?= search_box('q', 'Cari supplier') ?>
     </form>
+    <?php if ($canEdit): ?>
     <a href="<?= e(page_url_with(['add' => 1], ['edit'])) ?>" class="btn btn-primary btn-sm !py-2.5">Tambah Supplier</a>
+    <?php endif; ?>
   </div>
   <div class="mt-9 bg-[#EFF2F5] rounded-lg">
     <div class="table-wrap">
       <div id="tb">
         <?php $cols = 'grid-cols-[1.4fr_1fr_1.3fr_1fr_.9fr]'; ?>
-        <div class="thead grid <?= $cols ?> px-4 py-3 text-[16px]"><span>Nama Supplier</span><span>Kontak</span><span>Telepon</span><span>Lokasi</span><span class="text-center">Aksi</span></div>
+        <div class="thead grid <?= $cols ?> px-4 py-3 text-[16px]"><span>Nama Supplier</span><span>Kontak</span><span>Telepon</span><span>Lokasi</span><?php if ($canEdit): ?><span class="text-center">Aksi</span><?php else: ?><span></span><?php endif; ?></div>
         <?php if (!$rows): ?>
           <p class="p-6 text-center text-gray-500 text-sm">Supplier tidak ditemukan.</p>
         <?php endif; ?>
@@ -128,6 +131,7 @@ require __DIR__ . '/../includes/shell.php';
             <span><?= e($s['kontak']) ?></span>
             <span><?= e($s['telepon']) ?></span>
             <span><?= e($s['alamat']) ?></span>
+            <?php if ($canEdit): ?>
             <span class="flex gap-1 justify-center">
               <a href="<?= e(page_url_with(['edit' => (int) $s['id_supplier']], ['add'])) ?>" class="btn btn-primary btn-sm">Ubah</a>
               <form method="post" action="<?= e(url('pages/supplier.php')) ?>" style="display:inline" data-confirm="Hapus supplier ini?">
@@ -138,6 +142,9 @@ require __DIR__ . '/../includes/shell.php';
                 <button class="btn-trash" aria-label="Hapus"><?= ico('trash') ?></button>
               </form>
             </span>
+            <?php else: ?>
+            <span></span>
+            <?php endif; ?>
           </div>
         <?php endforeach; ?>
         <div class="px-4 pb-4">

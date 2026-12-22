@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/init.php';
 require_login();
+require_permission('transaksi.write');
 
 $pdo = db();
 $u = current_user();

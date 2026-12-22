@@ -27,6 +27,49 @@ function is_admin(): bool
     return $user !== null && $user['role'] === 'admin';
 }
 
+const ROLE_PERMISSIONS = [
+    'admin'    => ['master.write', 'transaksi.write'],
+    'petugas'  => ['transaksi.write'],
+    'pimpinan' => [],
+];
+
+function can(string $permission): bool
+{
+    $user = current_user();
+    return $user !== null
+        && in_array($permission, ROLE_PERMISSIONS[$user['role']] ?? [], true);
+}
+
+function require_permission(string $permission): void
+{
+    if (!can($permission)) {
+        flash('Anda tidak memiliki akses ke halaman ini', true);
+        redirect(url('pages/dashboard.php'));
+    }
+}
+
+/** Dipakai di halaman master data. Mengembalikan true jika boleh mengubah data. */
+function guard_master_write(string $page): bool
+{
+    if (can('master.write')) {
+        return true;
+    }
+    if (is_post() || isset($_GET['add']) || isset($_GET['edit'])) {
+        flash('Anda hanya bisa melihat data di halaman ini', true);
+        redirect(url($page));
+    }
+    return false;
+}
+
+/** Halaman tujuan setelah login, per role. */
+function home_page(?string $role = null): string
+{
+    $role ??= current_user()['role'] ?? '';
+    return match ($role) {
+        'petugas' => 'pages/masuk.php',
+        default   => 'pages/dashboard.php',
+    };
+}
 function require_login(): void
 {
     if (!current_user()) {
@@ -37,7 +80,7 @@ function require_login(): void
 function guest_only(): void
 {
     if (current_user()) {
-        redirect(url('pages/dashboard.php'));
+        redirect(url(home_page())); 
     }
 }
 

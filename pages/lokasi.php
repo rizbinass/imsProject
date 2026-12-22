@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/init.php';
 require_login();
+$canEdit = guard_master_write('pages/lokasi.php');
 
 $pdo = db();
 $formMode = null;
@@ -150,7 +151,9 @@ require __DIR__ . '/../includes/shell.php';
         <input type="hidden" name="rak" value="<?= e($rakDipilih) ?>" />
         <input id="q" name="q" value="<?= e($q) ?>" class="flex-1 bg-transparent outline-none" placeholder="Kode atau nama lokasi" />
       </form>
+      <?php if ($canEdit): ?>
       <a id="add" href="<?= e(page_url_with(['add' => 1], ['edit'])) ?>" class="btn btn-primary btn-sm !py-2.5">Tambah Lokasi</a>
+      <?php endif; ?>
     </div>
   </div>
   <div class="grid-2 grid grid-cols-[.85fr_1fr] gap-6 mt-7 max-[1100px]:grid-cols-1 items-start">
@@ -158,7 +161,7 @@ require __DIR__ . '/../includes/shell.php';
       <div class="table-wrap">
         <div id="tb">
           <?php $cols = 'grid-cols-[.8fr_1fr_1.1fr]'; ?>
-          <div class="thead grid <?= $cols ?> px-4 py-3 text-[16px]"><span>Kode Rak</span><span>Jenis Barang</span><span>Aksi</span></div>
+          <div class="thead grid <?= $cols ?> px-4 py-3 text-[16px]"><span>Kode Rak</span><span>Jenis Barang</span><?php if ($canEdit): ?><span>Aksi</span><?php else: ?><span></span><?php endif; ?></div>
           <?php if (!$rows): ?>
             <p class="p-6 text-center text-gray-500 text-sm">Lokasi tidak ditemukan.</p>
           <?php endif; ?>
@@ -166,6 +169,7 @@ require __DIR__ . '/../includes/shell.php';
             <div class="trow grid <?= $cols ?> px-4 py-5 items-center text-[16px]">
               <span><?= e($l['kode']) ?></span>
               <span><?= (int) $l['jumlah'] ?></span>
+              <?php if ($canEdit): ?>
               <span class="flex gap-1 justify-start">
                 <a href="<?= e(page_url_with(['edit' => (int) $l['id_lokasi']], ['add'])) ?>" class="btn btn-primary btn-sm">Ubah</a>
                 <form method="post" action="<?= e(url('pages/lokasi.php')) ?>" style="display:inline" data-confirm="Hapus lokasi ini?">
@@ -176,6 +180,9 @@ require __DIR__ . '/../includes/shell.php';
                   <button class="btn-trash" aria-label="Hapus"><?= ico('trash') ?></button>
                 </form>
               </span>
+              <?php else: ?>
+              <span></span>
+              <?php endif; ?>
             </div>
           <?php endforeach; ?>
           <div class="px-4">

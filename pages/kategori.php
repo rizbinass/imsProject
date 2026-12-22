@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/init.php';
 require_login();
+$canEdit = guard_master_write('pages/kategori.php');
 
 $pdo = db();
 $formMode = null;
@@ -107,13 +108,15 @@ require __DIR__ . '/../includes/shell.php';
     <form method="get" action="<?= e(url('pages/kategori.php')) ?>" data-autosubmit class="flex flex-1">
       <?= search_box('q', 'Cari kategori') ?>
     </form>
+    <?php if ($canEdit): ?>
     <a href="<?= e(page_url_with(['add' => 1], ['edit'])) ?>" class="btn btn-primary btn-sm !py-2.5">Tambah Kategori</a>
+    <?php endif; ?>
   </div>
   <div class="mt-9 bg-[#EFF2F5] rounded-lg">
     <div class="table-wrap">
       <div id="tb">
         <?php $cols = 'grid-cols-[1.6fr_1.2fr_.8fr]'; ?>
-        <div class="thead grid <?= $cols ?> px-4 py-3 text-[16px]"><span>Nama Kategori</span><span>Jumlah Barang</span><span class="text-center">Aksi</span></div>
+        <div class="thead grid <?= $cols ?> px-4 py-3 text-[16px]"><span>Nama Kategori</span><span>Jumlah Barang</span><?php if ($canEdit): ?><span class="text-center">Aksi</span><?php else: ?><span></span><?php endif; ?></div>
         <?php if (!$rows): ?>
           <p class="p-6 text-center text-gray-500 text-sm">Kategori tidak ditemukan.</p>
         <?php endif; ?>
@@ -121,6 +124,7 @@ require __DIR__ . '/../includes/shell.php';
           <div class="trow grid <?= $cols ?> px-4 py-5 items-center text-[16px]">
             <span><?= e($k['nama_kategori']) ?></span>
             <span><?= (int) $k['jumlah'] ?></span>
+            <?php if ($canEdit): ?>
             <span class="flex gap-1 justify-center">
               <a href="<?= e(page_url_with(['edit' => (int) $k['id_kategori']], ['add'])) ?>" class="btn btn-primary btn-sm">Ubah</a>
               <form method="post" action="<?= e(url('pages/kategori.php')) ?>" style="display:inline" data-confirm="Hapus kategori ini?">
@@ -131,6 +135,9 @@ require __DIR__ . '/../includes/shell.php';
                 <button class="btn-trash" aria-label="Hapus"><?= ico('trash') ?></button>
               </form>
             </span>
+            <?php else: ?>
+            <span></span>
+            <?php endif; ?>
           </div>
         <?php endforeach; ?>
         <div class="px-4 pb-4">

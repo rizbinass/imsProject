@@ -34,7 +34,9 @@ require __DIR__ . '/../includes/shell.php';
         <span class="text-warn-700 shrink-0"><?= ico('warn') ?></span>
         <div class="flex-1 min-w-0 text-[13px] text-gray-600 leading-snug"><div><?= e($b['nama_barang']) ?></div><div>stok <?= (int) $b['stok'] ?> - Minimum <?= (int) $b['stok_minimum'] ?> - <?= e($b['nama_lokasi'] ?? '') ?></div></div>
         <span class="pill pill-<?= e(strtolower($st)) ?> !px-6"><?= e($st) ?></span>
+        <?php if (can('transaksi.write')): ?>
         <a href="<?= e(url('pages/masuk.php') . '?barang=' . urlencode((string) $b['kode'])) ?>" class="btn btn-dark btn-sm mr-[8%] max-[900px]:mr-0">Isi Stok</a>
+        <?php endif; ?>
       </div>
     <?php endforeach; ?>
   </div>

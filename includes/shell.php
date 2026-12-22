@@ -32,6 +32,7 @@ $sidebarAvatar = !empty($u['foto'])
     <nav class="flex flex-col gap-[7px] overflow-y-auto">
       <?php foreach ($menu as [$href, $key, $label]): ?>
         <?php if ($key === 'pengguna' && $u['role'] !== 'admin') { continue; } ?>
+        <?php if (in_array($key, ['masuk', 'keluar'], true) && !can('transaksi.write')) { continue; } ?>
         <a href="<?= e(url($href)) ?>" class="nav-item <?= $key === $activeKey ? 'active' : '' ?>"><?= e($label) ?></a>
       <?php endforeach; ?>
     </nav>

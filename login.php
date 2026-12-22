@@ -25,7 +25,7 @@ if (is_post()) {
             $_SESSION['user_id'] = (int) $akun['id_pengguna'];
             $stmt = db()->prepare('UPDATE pengguna SET terakhir_login = ? WHERE id_pengguna = ?');
             $stmt->execute([date('Y-m-d H:i:s'), (int) $akun['id_pengguna']]);
-            redirect(url('pages/dashboard.php'));
+            redirect(url(home_page((string) $akun['role'])));
         }
     }
 }
