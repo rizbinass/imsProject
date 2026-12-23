@@ -77,6 +77,9 @@ if (is_post()) {
         if ($err === '' && !$existing && strlen($d['password']) < 6) {
             $err = 'Password awal minimal 6 karakter.';
         }
+        if ($err === '' && $existing && $d['password'] !== '' && strlen($d['password']) < 6) {
+            $err = 'Password baru minimal 6 karakter.';
+        }
         if ($err === '') {
             $roleEnum = role_enum($d['peran']);
             $statusBit = $d['status'] === 'Aktif' ? 1 : 0;
@@ -85,6 +88,10 @@ if (is_post()) {
                     'UPDATE pengguna SET nama_pengguna = ?, username = ?, role = ?, status = ? WHERE id_pengguna = ?'
                 );
                 $stmt->execute([$d['nama'], $d['username'], $roleEnum, $statusBit, $id]);
+                if ($d['password'] !== '') {
+                    $stmt = $pdo->prepare('UPDATE pengguna SET password = ? WHERE id_pengguna = ?');
+                    $stmt->execute([password_hash($d['password'], PASSWORD_DEFAULT), $id]);
+                }
             } else {
                 $stmt = $pdo->prepare(
                     'INSERT INTO pengguna (nama_pengguna, email, username, password, role, status, foto)
@@ -285,7 +292,9 @@ require __DIR__ . '/../includes/shell.php';
         </select>
       </label>
       <?php if ($formMode === 'add'): ?>
-        <label class="block mb-3 text-[13px] text-gray-600">Password awal<input name="password" type="password" value="<?= e($formValues['password'] ?? '') ?>" class="field mt-1" /></label>
+        <label class="block mb-3 text-[13px] text-gray-600">Password awal<input name="password" type="password" value="<?= e($formValues['password'] ?? '') ?>" autocomplete="new-password" class="field mt-1" /></label>
+      <?php else: ?>
+        <label class="block mb-3 text-[13px] text-gray-600">Password baru <span class="text-gray-400">(kosongkan jika tidak diganti)</span><input name="password" type="password" value="" autocomplete="new-password" placeholder="Minimal 6 karakter" class="field mt-1" /></label>
       <?php endif; ?>
       <p class="err text-danger-700 text-[12px] min-h-[16px]"><?= e($formError) ?></p>
       <div class="flex justify-end gap-2 mt-2">
